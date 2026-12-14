@@ -179,6 +179,17 @@ pub fn encrypt(data: impl AsRef<[u8]>, raw_key: impl AsRef<[u8]>) -> Result<Vec<
     Ok(raw_data)
 }
 
+pub fn argon2_precheck_hash(encoded: impl AsRef<str>) -> Result<()> {
+    if encoded
+        .as_ref()
+        .starts_with("$argon2id$v=19$m=4096,t=3,p=1$")
+    {
+        Ok(())
+    } else {
+        Fail::from("not allowed argon2 hash (possibly outside of constraints)")
+    }
+}
+
 /// Generate Argon2 password hash
 pub fn argon2_hash(pwd: impl AsRef<[u8]>, salt: impl AsRef<[u8]>) -> Result<String> {
     let config = Config {

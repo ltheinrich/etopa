@@ -1,7 +1,7 @@
 //! User API handlers
 
 use crate::common::*;
-use etopa::crypto::argon2_verify;
+use etopa::crypto::{argon2_precheck_hash, argon2_verify};
 use etopa::http::server::HttpRequest;
 use etopa::{Fail, Result};
 
@@ -114,6 +114,7 @@ pub fn register(req: HttpRequest, shared: &SharedData) -> Result<Vec<u8>> {
     let headers = req.headers();
     let username = get_username(headers)?;
     let password = get_str(headers, "password")?;
+    argon2_precheck_hash(password)?;
 
     // check if user already exists
     if shared.users().cache().contains_key(username) {
@@ -192,6 +193,7 @@ pub fn change_password(req: HttpRequest, shared: &SharedData) -> Result<Vec<u8>>
     let username = get_username(headers)?;
     let token = get_str(headers, "token")?;
     let new_password = get_str(headers, "newpassword")?;
+    argon2_precheck_hash(new_password)?;
 
     // verify login
     if shared.logins().valid(username, token) {
