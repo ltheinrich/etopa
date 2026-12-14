@@ -1,7 +1,6 @@
 package de.ltheinrich.etopa
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
@@ -49,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         binding.toolbar.root.title =
             getString(R.string.app_name) + ": " + getString(R.string.unlock)
         setSupportActionBar(binding.toolbar.root)
-        preferences = getSharedPreferences("etopa", Context.MODE_PRIVATE)
+        preferences = getSharedPreferences("etopa", MODE_PRIVATE)
         common.backActivity = MainActivity::class.java
         common.lockListener(this)
 
@@ -255,7 +254,7 @@ class MainActivity : AppCompatActivity() {
                                 )
                             try {
                                 always()
-                            } catch (ex: Exception) {
+                            } catch (_: Exception) {
                                 common.toast(R.string.unknown_error)
                             }
                         }
@@ -268,7 +267,7 @@ class MainActivity : AppCompatActivity() {
                                 showProgress()
                                 onSuccess(result)
                                 always()
-                            } catch (ex: Exception) {
+                            } catch (_: Exception) {
                                 hideProgress()
                                 common.toast(R.string.unknown_error)
                             }
@@ -324,7 +323,7 @@ class MainActivity : AppCompatActivity() {
                 promptInfo,
                 BiometricPrompt.CryptoObject(cipher)
             )
-        } catch (ex: Exception) {
+        } catch (_: Exception) {
             hideProgress()
             preferences.edit { putBoolean("biometricDisabled", true) }
             common.toast(R.string.unknown_error)

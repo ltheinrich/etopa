@@ -1,7 +1,6 @@
 package de.ltheinrich.etopa
 
 import android.Manifest
-import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
@@ -13,6 +12,7 @@ import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanIntentResult
@@ -29,6 +29,15 @@ class AddActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddBinding
     private lateinit var qrCodeLauncher: ActivityResultLauncher<ScanOptions>
 
+    private val requestCameraPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                scanQRCode()
+            } else {
+                common.toast(R.string.permission_denied)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddBinding.inflate(layoutInflater)
@@ -37,7 +46,7 @@ class AddActivity : AppCompatActivity() {
         common.menuType = MenuType.DISABLED
         binding.toolbar.root.title = getString(R.string.app_name) + ": " + getString(R.string.add)
         setSupportActionBar(binding.toolbar.root)
-        preferences = getSharedPreferences("etopa", Context.MODE_PRIVATE)
+        preferences = getSharedPreferences("etopa", MODE_PRIVATE)
         common.backActivity = AppActivity::class.java
         common.lockListener(this)
 
@@ -71,26 +80,13 @@ class AddActivity : AppCompatActivity() {
 
     private fun scanQRCode() {
         if (common.checkSdk(Build.VERSION_CODES.M) && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_DENIED)
-            requestPermissions(arrayOf(Manifest.permission.CAMERA), 1540)
+            requestCameraPermission.launch(Manifest.permission.CAMERA)
         else {
             qrCodeLauncher.launch(
                 ScanOptions().setOrientationLocked(true)
                     .setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES).setBeepEnabled(false)
             )
         }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String?>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 1540)
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                scanQRCode()
-            else
-                common.toast(R.string.permission_denied)
     }
 
     private fun addSecret() {

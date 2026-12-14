@@ -1,7 +1,6 @@
 package de.ltheinrich.etopa
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.Handler
@@ -41,7 +40,7 @@ class AppActivity : AppCompatActivity() {
         common.menuType = MenuType.FULL
         binding.toolbar.root.title = getString(R.string.app_name)
         setSupportActionBar(binding.toolbar.root)
-        preferences = getSharedPreferences("etopa", Context.MODE_PRIVATE)
+        preferences = getSharedPreferences("etopa", MODE_PRIVATE)
         common.backActivity = MainActivity::class.java
         common.lockListener(this)
 
@@ -99,11 +98,11 @@ class AppActivity : AppCompatActivity() {
     @SuppressLint("NotifyDataSetChanged")
     private fun updateTokens() {
         tokens.clear()
-        for (secret in common.storage!!.map) {
+        for ((key, value) in common.storage!!.map) {
             tokens.add(
                 Pair(
-                    secret.key,
-                    common.generateToken(secret.value)
+                    key,
+                    common.generateToken(value)
                 )
             )
         }

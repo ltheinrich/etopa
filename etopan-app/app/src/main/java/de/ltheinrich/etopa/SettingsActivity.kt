@@ -1,6 +1,5 @@
 package de.ltheinrich.etopa
 
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
@@ -35,7 +34,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.toolbar.root.title =
             getString(R.string.app_name) + ": " + getString(R.string.settings)
         setSupportActionBar(binding.toolbar.root)
-        preferences = getSharedPreferences("etopa", Context.MODE_PRIVATE)
+        preferences = getSharedPreferences("etopa", MODE_PRIVATE)
         if (intent.hasExtra("incorrectLogin")) {
             common.backActivity = MainActivity::class.java
         } else {

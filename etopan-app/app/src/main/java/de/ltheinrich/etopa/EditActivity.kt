@@ -1,6 +1,5 @@
 package de.ltheinrich.etopa
 
-import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.Editable
@@ -32,7 +31,7 @@ class EditActivity : AppCompatActivity() {
         val secretName = intent.getStringExtra("secretName").orEmpty()
         binding.toolbar.root.title = String.format(getString(R.string.edit_var), secretName)
         setSupportActionBar(binding.toolbar.root)
-        preferences = getSharedPreferences("etopa", Context.MODE_PRIVATE)
+        preferences = getSharedPreferences("etopa", MODE_PRIVATE)
         common.backActivity = AppActivity::class.java
         common.lockListener(this)
 
