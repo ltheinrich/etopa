@@ -1,7 +1,7 @@
 //! Time-based one-time password
 
-use base32::Alphabet::{self, Rfc4648};
-use kern::{Fail, Result};
+use base32::{RFC4648, RFC4648_NOPAD};
+use kern::Result;
 use ring::hmac::{Algorithm, Key, sign};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -12,9 +12,6 @@ pub mod algorithms {
     pub use ring::hmac::HMAC_SHA384 as SHA384;
     pub use ring::hmac::HMAC_SHA512 as SHA512;
 }
-
-/// Alphabet for Base32 secret decoding
-static ALPHABET: Alphabet = Rfc4648 { padding: false };
 
 /// TOTP generator
 #[derive(Clone, Debug)]
@@ -27,9 +24,22 @@ pub struct Generator {
 impl Generator {
     /// Create new TOTP generator
     pub fn new(secret: impl AsRef<str>) -> Result<Self> {
-        // decode base32 secret
-        let decoded = base32::decode(ALPHABET, &secret.as_ref().to_uppercase());
-        let secret = decoded.ok_or_else(|| Fail::new("invalid base32 secret"))?;
+        // to uppercase and check for padding
+        let secret_uppercase = secret.as_ref().to_uppercase();
+        let decoder = if secret_uppercase.ends_with('=') {
+            RFC4648
+        } else {
+            RFC4648_NOPAD
+        };
+
+        // decode base32 secret, ignoring noncanonical errors
+        let mut secret = vec![0u8; decoder.decoded_length(&secret_uppercase)?];
+        match decoder.decode_buf(&secret_uppercase, &mut secret) {
+            Ok(_) | Err(base32::Error::Noncanonical { extra: _ }) => {}
+            err => {
+                err?;
+            }
+        }
 
         // generate key with algorithm
         let key = Key::new(algorithms::SHA1, &secret);
